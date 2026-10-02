@@ -25,17 +25,24 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-       @php $total = 0; @endphp
-        @foreach(session('cart') as $id => $details)
-       @php $total += $details['price'] * $details['quantity']; @endphp
-         <tr>
-                 <td class="fw-bold "style="color:black!important ; font size: 1.2rem">{{ $details['name'] }}</td>
-                    <td>{{ $details['price'] }} ج.م</td>
-                             <td>{{ $details['quantity'] }}</td>
-                             <td class="fw-bold text-black">{{ $details['price'] * $details['quantity'] }} ج.م</td>
-                            <td>
-                                    <form action="{{ route('cart.remove', $id) ?? '#' }}" method="POST">
-                                     @csrf
+                                    @php $total = 0; @endphp
+                                    @foreach(session('cart') as $id => $details)
+                                        @php 
+                                            $total += $details['price'] * $details['quantity']; 
+                                        @endphp
+                                        <tr>
+                                            <td class="fw-bold" style="color:black !important; font-size: 1.2rem;">{{ $details['name'] }}</td>
+                                            
+                                            <!-- السعر الأساسي بدون خصم -->
+                                            <td>
+                                                <span>{{ $details['price'] }} ج.م</span>
+                                            </td>
+
+                                            <td>{{ $details['quantity'] }}</td>
+                                            <td class="fw-bold text-black">{{ $details['price'] * $details['quantity'] }} ج.م</td>
+                                            <td>
+                                                <form action="{{ route('cart.remove', $id) }}" method="POST">
+                                                    @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-sm btn-outline-danger">
                                                         <i class="fa-solid fa-trash"></i>
@@ -51,6 +58,40 @@
                 </div>
             </div>
 
+
+   <div class="card p-3 mb-3 border-0 shadow-sm">
+    <h5 class="fw-bold mb-3" style="color: #8B4513 !important;">عنوان التوصيل</h5>
+
+    <!-- الخيار الأول: العنوان المسجل -->
+    <div class="form-check mb-2">
+        <input class="form-check-input" type="radio" name="address_type" id="defaultAddress" value="default" checked onclick="toggleNewAddress(false)">
+        <label class="form-check-label" for="defaultAddress">
+            التوصيل على عنواني الأساسي: <strong>{{ auth()->user()->address ?? 'لم تقم بتسجيل عنوان أساسي' }}</strong>
+        </label>
+    </div>
+
+    <!-- الخيار الثاني: عنوان جديد -->
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="radio" name="address_type" id="newAddress" value="new" onclick="toggleNewAddress(true)">
+        <label class="form-check-label" for="newAddress">
+            التوصيل على عنوان آخر (جديد)
+        </label>
+    </div>
+
+    <!-- حقل كتابة العنوان الجديد (يظهر فقط عند اختيار عنوان آخر) -->
+    <div id="newAddressBox" style="display: none;" class="mt-2">
+        <label for="custom_address" class="form-label text-muted">اكتب العنوان الجديد بالتفصيل:</label>
+        <textarea name="custom_address" id="custom_address" class="form-control" placeholder="المدينة، الشارع، رقم الحائط..."></textarea>
+    </div>
+</div>
+
+<!-- JavaScript بسيط لإظهار وإخفاء حقل العنوان الجديد -->
+<script>
+function toggleNewAddress(show) {
+    var box = document.getElementById('newAddressBox');
+    box.style.display = show ? 'block' : 'none';
+}
+</script>     
             <!-- ملخص الفاتورة -->
             <div class="col-lg-4">
                 <div class="card shadow-sm border-0 rounded-3">
@@ -58,10 +99,10 @@
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-3">
                             <span>إجمالي الوجبات:</span>
-                            <span class="fw-bold text-white fs-5">{{ $total }} ج.م</span>
+                            <span class="fw-bold text-dark fs-5">{{ $total }} ج.م</span>
                         </div>
                         <hr>
-                        <a href="{{ route('checkout') ?? '#' }}" class="btn btn-warning w-100 fw-bold py-2">
+                        <a href="{{ route('checkout') }}" class="btn btn-warning w-100 fw-bold py-2">
                             تأكيد الطلب والدفع <i class="fa-solid fa-arrow-left ms-1"></i>
                         </a>
                     </div>

@@ -31,8 +31,8 @@
 
                         <!-- البريد الإلكتروني -->
                         <div class="mb-3">
-                            <label for="email" class="form-label fw-bold">البريد الإلكتروني</label>
-                            <input type="email" name="email" id="email" class="form-control" value="{{ old('email') }}" required>
+                            <label for="email" class="form-label fw-bold">(اختياري)البريد الإلكتروني</label>
+                            <input type="email" name="email" id="email" class="form-control" value="{{ old('email') }}" >
                         </div>
 
                         <!-- رقم الهاتف الأساسي -->
@@ -55,17 +55,8 @@
                             <input type="password" name="password" id="password" class="form-control" required>
                         </div>
 
-
-                        <div class="mb-3">
-                              <label class="form-label fw-bold">نوع الحساب</label>
-                           <select name="role" class="form-select" required>
-                            <option value="user" selected>مستخدم عادي</option>
-                             <option value="admin">مدير (أدمن)</option>
-                               </select>
-                                  </div>
                         <button type="submit" class="btn btn-warning w-100 fw-bold">تسجيل الحساب</button>
                     </form>
- 
 
                     <div class="text-center mt-3">
                         <small class="text-muted">لديك حساب بالفعل؟ <a href="{{ route('login') }}" class="text-primary text-decoration-none fw-bold">تسجيل الدخول</a></small>

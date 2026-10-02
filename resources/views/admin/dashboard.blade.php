@@ -7,6 +7,7 @@
         <a href="{{ route('admin.meals.create') }}" class="btn btn-warning fw-bold">
             ➕ إضافة وجبة جديدة
         </a>
+        <a href="{{ route('admin.statistics') }}" class="btn btn-warning">لوحة الإحصائيات المتقدمة</a>
     </div>
 
     <div class="col-12">

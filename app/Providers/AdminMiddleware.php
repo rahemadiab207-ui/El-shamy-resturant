@@ -10,7 +10,12 @@ class AdminMiddleware
 {
     public function handle(Request $request, Closure $next)
     {
-        if (Auth::check() && Auth::user()->isAdmin()) {
+        if (Auth::check() && (
+            Auth::user()->role === 'admin' || 
+            Auth::user()->role === 'call_center' || 
+            Auth::user()->email === 'al-shami1@gmail.com' || 
+            Auth::user()->email === 'orders@gmail.com'
+        )) {
             return $next($request);
         }
 

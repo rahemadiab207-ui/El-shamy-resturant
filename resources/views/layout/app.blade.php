@@ -7,109 +7,118 @@
     <title> مطعم الشامي |Al-Shami </title>
     <!-- Bootstrap 5 RTL -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
-    <style>
+   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
 
-
-        
-   
-    @import url('https://fonts.googleapis.com/css2?family=amiri:wght@400;600;700;800&display=swap');
-
-   
     html, body {
-        font-family: 'amiri', sans-serif !important; 
-        background-color: #eeedde !important;      
-        color: #2b2b2b !important;                 
+        font-family: 'Cairo', sans-serif !important; 
+        background-color: #FFFFFF !important;
+        color: #1F1F1F !important;               
+    }
 
-    /* 3. النافبار والقائمة الجانبية (Offcanvas) */
+    /* 1. النافبار والقائمة الجانبية (Navbar & Offcanvas) */
     .navbar, nav.navbar, .offcanvas {
-        background-color: #947612a4 !important;       /* لون القائمة البني الذهبي */
-        border-bottom: 3px solid #644e09 !important;
+        background: linear-gradient(135deg, #8f1d2ce0 0%, #a52a2af4 100%) !important;
+        border-bottom: none !important;
+        box-shadow: 0 4px 20px rgba(143, 29, 44, 0.25) !important;
         color: #ffffff !important;
-        font-family: 'Cairo', sans-serif !important;
     }
 
     .navbar .nav-link, .offcanvas .nav-link {
         color: #ffffff !important;
+        font-weight: 600;
+        transition: 0.3s ease;
     }
 
     .navbar .nav-link:hover, .navbar .nav-link.active {
-        color: #f3e294 !important;                  /* لون التمييز عند التمرير */
+        color: #FFE5E5 !important;
+        transform: translateY(-2px);
     }
 
-    
-    .h1, .h2, .h3, .h4, .h5, .h6 {
-        color: #534109 !important;                  /* عناوين بالبني الداكن بدلاً من الأزرق والأصفر */
-        font-family: 'Cairo', sans-serif !important;
+   /* فرض اللون البني لكل العناوين والعناصر اللي فيها عناوين رئيسية */
+h1, h2, h3, h4, h5, h6, 
+.h1, .h2, .h3, .h4, .h5, .h6,
+.text-warning, .text-custom-yellow {
+    color: #8B4513 !important;
+}
+
+/* تخصيص عناوين الأقسام لتكون باللون البني */
+.category-title, h1, h2, h3 {
+    color: #8B4513 !important;
+}
+
+    /* 3. الأزرار العصرية (Buttons) */
+    .btn-primary, button[type="submit"], .btn.bg-warning, .btn.bg-primary {
+        background: linear-gradient(135deg, #A52A2A 0%, #8F1D2C 100%) !important;
+        border: none !important;
+        color: #ffffff !important;
         font-weight: 700 !important;
+        border-radius: 50px !important;
+        padding: 10px 24px !important;
+        box-shadow: 0 4px 12px rgba(165, 42, 42, 0.3) !important;
+        transition: all 0.3s ease-in-out !important;
     }
 
-    
-    .badge.bg-primary {
-        background-color: #9c7d40 !important;       /* أزرار وبادجات باللون الذهبي البني */
-        border-color: #644e09 !important;
-        color: #ffffff !important;
-        font-family: 'Cairo', sans-serif !important;
-        font-weight: 600 !important;
+    .btn-primary:hover, button[type="submit"]:hover {
+        transform: translateY(-3px) scale(1.02) !important;
+        box-shadow: 0 6px 20px rgba(143, 29, 44, 0.45) !important;
+        background: linear-gradient(135deg, #8F1D2C 0%, #741722 100%) !important;
     }
 
-    .btn-primary:hover {
-        background-color: #45370b !important;
-        border-color: #231b02 !important;
-        color: #ffffff !important;
-
+    /* 4. كروت الأكل وصناديق النماذج (Cards & Login Boxes) */
+    .card, .login-box, .form-container {
+        background-color: #FFFFFF !important;       
+        color: #1F1F1F !important;
+        border: 1px solid #E5E5E5 !important;
+        border-radius: 16px !important;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05) !important;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
     }
 
-    
-    .card {
-        background-color: #9c7d40 !important;       
-        color: #ffffff !important;
-        border: 1px solid #644e09 !important;
-        border-radius: 12px !important;
-        font-family: 'Cairo', sans-serif !important;
-        transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out, border-color 0.3s ease-in-out !important;
-        cursor: pointer;
+    /* 5. حركات الكروت المودرن (Hover Effects) */
+    .card:hover {
+        transform: translateY(-8px) !important; 
+        box-shadow: 0 20px 35px -10px rgba(165, 42, 42, 0.15) !important; 
+        border-color: #D98C8C !important; 
     }
 
-    .card .btn {
-    transition: background-color 0.3s ease, transform 0.2s ease !important;
-}
-
-/* إجبار محتويات الكارت على الاصطفاف العمودي في كل الموقع */
-.card .card-body {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-}
-
-/* إجبار عناصر الأسعار وزر السلة لتكون تحت بعضها دائماً */
-.card .card-body form {
-    display: block !important;
-    width: 100% !important;
-}
-.card .btn:hover {
-    transform: scale(1.05) !important; /* يكبر الزر قليلاً عند الماوس */
-    background-color: #644e09 !important;
-    color: #ffffff !important;
-}
-
-.card:hover {
-    transform: translateY(-8px) !important; 
-    box-shadow: 0 10px 20px rgba(83, 65, 9, 0.25) !important; 
-    border-color: #534109 !important; /* يغير لون الإطار الخارجي للكارت عند الوقوف عليه */
-}
     .card .card-title {
-        color: #ffffff !important;
+        color: #8F1D2C !important;
         font-weight: 700 !important;
     }
 
-    /* 7. النصوص الفرعية والتوضيحية */
-    .text-muted {
-        color: #3f3c35 !important;
-        font-family: 'Cairo', sans-serif !important;
+    /* 6. تعديل صناديق الإدخال (Inputs) لتكون عصرية */
+    input.form-control, select.form-control, textarea.form-control {
+        border-radius: 10px !important;
+        border: 1.5px solid #D6D6D6 !important;
+        padding: 12px !important;
+        transition: 0.3s ease !important;
     }
 
+    input.form-control:focus {
+        border-color: #A52A2A !important;
+        box-shadow: 0 0 0 4px rgba(165, 42, 42, 0.15) !important;
     }
 
+    /* 7. إزالة الألوان الصفراء القديمة المتبقية في أي بادجات أو خلفيات قديمة */
+    .bg-warning, .bg-primary {
+        background-color: #A52A2A !important;
+        color: #ffffff !important;
+    }
+
+    #special-title-brown {
+    color: #8B4513 !important;
+    border-bottom: 2px solid #8B4513 !important;
+    font-size: 1.1rem !important;
+}
+
+.my-custom-title {
+    color: #8B4513 !important;
+    border-bottom: 2px solid #8B4513 !important;
+    display: inline-block !important;
+    padding-bottom: 4px !important;
+    font-weight: bold !important;
+}
 </style>
     
 </head>
@@ -122,7 +131,7 @@
     <!-- Logo -->
     <a class="navbar-brand d-flex align-items-center" href="{{ route('home') }}">
       <img src="{{ asset('images/logo.png') }}" alt="Logo" width="45" height="45" class="me-2">
-      <span class="fs-4 fw-bold text-custom-yellow">شاورما الشامي</span>
+      <span class="fs-4 fw-bold text-white">شاورما الشامي</span>
     </a>
 
     <!-- Offcanvas Toggler Button -->
@@ -133,7 +142,7 @@
     <!-- Sidebar Offcanvas Container -->
     <div class="offcanvas offcanvas-start bg-custom-black text-white" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
       <div class="offcanvas-header border-bottom border-warning">
-        <h5 class="offcanvas-title fw-bold text-custom-yellow" id="offcanvasNavbarLabel">القائمة الرئيسية 🌯</h5>
+        <h5 class="offcanvas-title fw-bold text-white" id="offcanvasNavbarLabel">القائمة الرئيسية 🌯</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
       </div>
 
@@ -149,7 +158,7 @@
           <li class="nav-item"><a class="nav-link" href="{{ route('home') }}">الرئيسية</a></li>
           
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle text-custom-yellow fw-bold" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <a class="nav-link dropdown-toggle text-custom-red fw-bold" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
              اكلات الشامي🌯
             </a>
             <ul class="dropdown-menu dropdown-menu-dark">
@@ -319,5 +328,6 @@
           });
       });
     </script>
+    
 </body>
 </html>

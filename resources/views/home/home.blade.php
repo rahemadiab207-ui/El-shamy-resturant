@@ -5,16 +5,9 @@
     <h3 class="fw-bold text-custom-yellow mb-1" style="font-size: 1.4rem;">أهلاً بكم في مطعم شاورما الشامي 🌯</h3>
     <p class="small text-muted mb-0" style="font-size: 0.85rem; line-height: 1.2;">أشهى الوجبات والسندوتشات الشامية بالطعم الأصلي</p>
 </div>
-<div class="text-center mb-3">
-    <h5 class="fw-bold border-bottom border-warning border-2 d-inline-block pb-1 text-custom-yellow" style="font-size: 1.1rem;">
-        جميع الوجبات
-    </h5>
-</div>
-
-<div class="row">
-
-<h5>class="fw-bold  border-bottom border-warning border-2 d-inline-block pb-1 text-custom-yellow">قائمة الوجبات</h5>
-
+<h3 style="color: #8B4513 !important; font-weight: bold !important;">
+    جميع الوجبات
+</h3>
 <img src="{{ asset('images/logo.png') }}" alt="لوجو المطعم" style="max-width: 150px; height: auto;">
 
 <div class="row">
@@ -56,3 +49,4 @@
     @endforeach
 </div>
 @endsection
+

@@ -19,12 +19,11 @@ class AuthController extends Controller
 {
     $request->validate([
         'name'     => 'required|string|max:255',
-        'email'    => 'required|string|email|unique:users',
+        'email'    => 'nullable|string|email|unique:users',
         'password' => 'required|string|min:6',
         'phone1'   => 'required|string|max:20',
         'phone2'   => 'nullable|string|max:20',
         'address'  => 'required|string',
-        'role'     => 'required|in:user,admin',
     ]);
 
     $user = User::create([
@@ -34,44 +33,67 @@ class AuthController extends Controller
         'phone1'   => $request->phone1,
         'phone2'   => $request->phone2,
         'address'  => $request->address,
-        'role'     => $request->role,
+        'role'     => 'user',
     ]);
 
     Auth::login($user);
 
-    if ($user->role === 'al-shami1@gmail.com,admin-1gmail.com') {
-        return redirect()->route('admin.dashboard')->with('success', 'أهلاً بك في لوحة تحكم الأدمن');
-    }
-    if ($user->email=== 'admin') {
+    if ($user->email === 'al-shami1@gmail.com') {
         return redirect()->route('admin.dashboard')->with('success', 'أهلاً بك في لوحة تحكم الأدمن');
     }
 
     return redirect()->route('home')->with('success', 'تم إنشاء الحساب بنجاح!');
 }
 
-    public function login(Request $request)
+   public function login(Request $request)
 {
-    $credentials = $request->validate([
-        'email'    => 'required|email',
-        'password' => 'required',
-    ]);
+    $loginInput = $request->input('login'); // القيمة اللي المستخدم دخلها (إيميل أو رقم هاتف)
+    
+    // 1. لو المدخل عبارة عن رقم (يعني عميل)
+    if (is_numeric($loginInput) || !str_contains($loginInput, '@')) {
+        // ابحث عن العميل برقم التليفون (تأكدي من اسم العمود عندك إذا كان phone أو phone1)
+        $user = \App\Models\User::where('phone1', $loginInput)
+                 ->orWhere('phone2', $loginInput)
+                 ->first();
+
+        if ($user) {
+            Auth::login($user); // تسجيل دخول العميل تلقائياً
+            return redirect()->route('home'); // توجيه العميل للصفحة الرئيسية
+        }
+
+        return back()->withErrors(['login' => 'رقم الهاتف غير مسجل لدينا.']);
+    }
+
+    // 2. لو المدخل إيميل (للأدمن أو الكول سنتر)
+    $credentials = [
+        'email' => $loginInput,
+        'password' => $request->password // كلمة المرور مطلوبة هنا
+    ];
 
     if (Auth::attempt($credentials)) {
         $request->session()->regenerate();
-
+        
         $user = Auth::user();
 
-        // التوجيه بحسب دور المستخدم
-        if ($user->role === 'admin') {
-            return redirect()->route('admin.dashboard');
+        // 3. التوجيه الذكي حسب نوع المستخدم (الأدمن، الكول سنتر، أو مستخدم عادي دخل بإيميله)
+        
+        // أ. لو المستخدم أدمن (بناءً على إيميله أو الـ Role بتاعه)
+        if ($user->email === 'al-shami1@gmail.com' || (isset($user->role) && $user->role === 'admin')) {
+            return redirect()->route('admin.statistics');
         }
-
-        return redirect()->route('home');
+        
+        // ب. لو المستخدم كول سنتر (بناءً على إيميله أو الـ Role بتاعه) -> تم توجيهه لصفحة الطلبات مباشرة
+        if (str_contains($user->email, 'orders@gmail.com') || (isset($user->role) && $user->role === 'call_center')) {
+        return redirect()->route('admin.orders'); 
     }
 
-    return back()->withErrors(['email' => 'بيانات الدخول غير صحيحة']);
- }
-       
+        // ج. لو مستخدم عادي دخل بالإيميل
+       return redirect()->route('home');
+    }
+
+    return back()->withErrors(['login' => 'البريد الإلكتروني أو كلمة المرور غير صحيحة.']);
+}
+        
     public function logout(Request $request)
     {
         Auth::logout();
@@ -93,9 +115,9 @@ class AuthController extends Controller
         return view('profile.admin', compact('user', 'todayOrdersCount', 'pendingOrdersCount', 'todaySales'));
     }
              $currentOrder = Order::where('user_id', $user->id)
-                         ->whereIn('status', ['pending', 'preparing', 'delivering'])
-                         ->latest()
-                         ->first();
+                            ->whereIn('status', ['pending', 'preparing', 'delivering'])
+                            ->latest()
+                            ->first();
 
     // جلب الطلبات السابقة (المكتملة أو الملقاة)
     $pastOrders = Order::where('user_id', $user->id)

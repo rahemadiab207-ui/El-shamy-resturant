@@ -14,7 +14,7 @@
     <div class="container py-3">
         
         <div class="text-center mb-4">
-            <h1 class="fw-bold text-warning">{{ $category->name ?? 'جميع الوجبات' }}</h1>
+            <h3 style="color:#8B4513!important; font-weight: bold !important;">جميع الوجبات</h3>
             <p class="text-muted">
                 {{ isset($category) ? 'استمتع بأشهى وجبات قسم ' . $category->name . ' الطازجة' : 'استمتع بأشهى الوجبات الطازجة من مطعمنا' }}
             </p>

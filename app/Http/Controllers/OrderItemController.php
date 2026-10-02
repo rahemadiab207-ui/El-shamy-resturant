@@ -19,21 +19,33 @@ class OrderItemController extends Controller
 
         $meal = Meal::findOrFail($request->meal_id);
 
+        // حساب السعر النهائي بعد الخصم (لو وجد) بنفس منطق السلة الذكي
+        $finalPrice = $meal->price;
+        if (isset($meal->discount_price) && $meal->discount_price > 0 && $meal->discount_price < $meal->price) {
+            $finalPrice = $meal->discount_price;
+        } elseif (isset($meal->discount) && $meal->discount > 0) {
+            if ($meal->discount <= 100) {
+                $finalPrice = $meal->price - ($meal->price * ($meal->discount / 100));
+            } else {
+                $finalPrice = $meal->price - $meal->discount;
+            }
+        }
+
         // التحقق مما إذا كانت الوجبة مضافة مسبقاً للطلب لتحديث الكمية فقط
         $existingItem = OrderItem::where('order_id', $order->id)
-                                 ->where('meal_id', $meal->id)
-                                 ->first();
+                                   ->where('meal_id', $meal->id)
+                                   ->first();
 
         if ($existingItem) {
             $existingItem->quantity += $request->quantity;
-            $existingItem->price = $meal->price; // تحديث السعر بناءً على سعر الوجبة الحالي
+            $existingItem->price = $finalPrice; // استخدام السعر النهائي المخصوم
             $existingItem->save();
         } else {
             OrderItem::create([
                 'order_id' => $order->id,
                 'meal_id'  => $meal->id,
                 'quantity' => $request->quantity,
-                'price'    => $meal->price,
+                'price'    => $finalPrice, // استخدام السعر النهائي المخصوم
             ]);
         }
 

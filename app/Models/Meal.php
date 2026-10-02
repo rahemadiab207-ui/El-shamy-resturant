@@ -15,8 +15,18 @@ class Meal extends Model
         return $this->belongsTo(Category::class);
     }
 
+    public function orderItems()
+{
+    return $this->hasMany(OrderItem::class, 'meal_id'); // أو الـ relation المناسبة مع جدول الـ order_items
+}
+
     public function getActivePriceAttribute()
     {
         return ($this->is_on_sale && $this->discount_price) ? $this->discount_price : $this->price;
     }
+
+    public function sizes()
+{
+    return $this->hasMany(MealSize::class);
+}
 }

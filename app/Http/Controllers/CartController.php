@@ -18,33 +18,18 @@ class CartController extends Controller
     $meal = Meal::findOrFail($id);
     $cart = session()->get('cart', []);
 
-    $finalPrice = $meal->price;
-    $hasDiscount = false; // متغيّر لتتبع ما إذا كان هناك خصم أم لا
-
-    // 1. إذا كان الخصم عبارة عن سعر بعد الخصم مباشرة (discount_price):
-    if (isset($meal->discount_price) && $meal->discount_price > 0 && $meal->discount_price < $meal->price) {
-        $finalPrice = $meal->discount_price;
-        $hasDiscount = true;
-    } 
-    // 2. أما إذا كان الخصم عبارة عن نسبة مئوية (مثلاً discount = 20 يعني 20% خصم):
-    elseif (isset($meal->discount) && $meal->discount > 0) {
-        $finalPrice = $meal->price - ($meal->price * ($meal->discount / 100));
-        $hasDiscount = true;
-    }
-
+    $price = $meal->price;
     $quantity = $request->input('quantity', 1);
 
     // إذا كانت الوجبة موجودة سابقاً في السلة نزيد الكمية
     if (isset($cart[$id])) {
         $cart[$id]['quantity'] += $quantity;
     } else {
-        // إضافة وجبة جديدة للسلة مع السعر الأصلي والسعر النهائي بعد الخصم
+        // إضافة وجبة جديدة للسلة بالسعر الأساسي فقط
         $cart[$id] = [
             "name" => $meal->name,
             "quantity" => $quantity,
-            "original_price" => $meal->price, // السعر الأصلي قبل الخصم
-            "price" => $finalPrice,           // السعر الفعلي المخصوم المعتمد في السلة
-            "discount" => $meal->discount ?? 0,
+            "price" => $price,          
             "image" => $meal->image
         ];
     }
@@ -52,15 +37,9 @@ class CartController extends Controller
     // حفظ السلة في الـ Session
     session()->put('cart', $cart);
 
-    // تحديد الرسالة المناسبة بناءً على وجود الخصم
-    if ($hasDiscount) {
-        $message = 'تمت إضافة الوجبة إلى السلة بالسعر المخصوم بنجاح!';
-    } else {
-        $message = 'تمت إضافة الوجبة إلى السلة بنجاح!';
-    }
-
-    return redirect()->back()->with('success', $message);
+    return redirect()->back()->with('success', 'تمت إضافة الوجبة إلى السلة بنجاح!');
 }
+
     public function remove($id)
     {
         $cart = session()->get('cart', []);
@@ -73,4 +52,37 @@ class CartController extends Controller
 
         return redirect()->back()->with('success', 'تم حذف الوجبة من السلة!');
     }
+
+    public function addToCart(Request $request, $id)
+{
+    $meal = Meal::findOrFail($id);
+    $price = $meal->price; // السعر الافتراضي لو مفيش أحجام
+    $sizeName = '';
+    $cartKey = $id;
+
+    // لو اختار حجم معين من الجدول الجديد
+    if ($request->has('meal_size_id')) {
+        $mealSize = MealSize::findOrFail($request->meal_size_id);
+        $price = $mealSize->price;
+        $sizeName = $mealSize->size_name;
+        $cartKey = $id . '_' . $mealSize->id; // مفتاح فريد عشان لو طلب نفس الوجبة بحجمين مختلفين
+    }
+
+    $cart = session()->get('cart', []);
+
+    if(isset($cart[$cartKey])) {
+        $cart[$cartKey]['quantity']++;
+    } else {
+        $cart[$cartKey] = [
+            "name" => $meal->name . ($sizeName ? ' (' . $sizeName . ')' : ''),
+            "quantity" => 1,
+            "price" => $price,
+            "size" => $sizeName,
+            "image" => $meal->image ?? ''
+        ];
+    }
+
+    session()->put('cart', $cart);
+    return redirect()->back()->with('success', 'تم إضافة الوجبة للسلة بنجاح!');
+}
 }

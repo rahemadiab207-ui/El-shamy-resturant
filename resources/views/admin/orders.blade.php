@@ -1,6 +1,18 @@
 @extends('layout.app')
 
 @section('content')
+
+<!-- شريط البحث -->
+<form action="{{ route('admin.orders') }}" method="GET" class="mb-4">
+    <div class="input-group">
+        <input type="text" name="search" class="form-control" placeholder="ابحث برقم الطلب (ID) أو اسم العميل..." value="{{ request('search') }}">
+        <button class="btn btn-primary" type="submit">بحث</button>
+        @if(request('search'))
+            <a href="{{ route('admin.orders') }}" class="btn btn-secondary">إلغاء</a>
+        @endif
+    </div>
+</form>
+
 <h2 class="fw-bold mb-4">إدارة طلبات العملاء (Admin Panel) 🌯</h2>
 
 <div class="table-responsive">
@@ -26,6 +38,11 @@
         <td><a href="tel:{{ $order->user->phone1 }}">{{ $order->user->phone1 }}</a></td>
         <td>{{ $order->user->phone2 ?? '---' }}</td>
         <td>{{ $order->user->address }}</td>
+        <td>
+            <span class="fw-semibold" style="color: #8B4513;">
+                {{ $order->address ?? $order->user->address }}
+            </span>
+        </td>
         <td>
           <ul class="mb-0 ps-3">
             @foreach($order->items as $item)

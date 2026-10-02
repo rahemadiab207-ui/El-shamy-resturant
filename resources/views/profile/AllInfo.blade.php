@@ -27,7 +27,35 @@
       <p class="text-muted">لا يوجد طلب قيد التحضير حالياً.</p>
     @endif
 
-    <h5 class="fw-bold">سجل الطلبات السابقة:</h5>
+<div class="col-md-8">
+    <h3 class="fw-bold mb-3">سجل الطلبات السابقة</h3>
+
+    @if(isset($pastOrders) && count($pastOrders) > 0)
+        @foreach($pastOrders as $order)
+            <div class="card p-3 mb-3 shadow-sm border-0">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="fw-bold text-dark m-0">طلب #{{ $order->id }}</h5>
+                    <span class="badge bg-warning text-dark">{{ $order->status }}</span>
+                </div>
+                <p class="text-muted small mb-1">التاريخ: {{ $order->created_at->format('Y-m-d H:i') }}</p>
+                <p class="fw-bold mb-2">الإجمالي: {{ $order->total_price }} ج.م</p>
+
+                <!-- زرار إعادة الطلب -->
+                <form action="{{ route('order.reorder', $order->id) }}" method="POST">
+                    @csrf
+                    <button type="submit" class="btn btn-dark btn-sm w-100 fw-bold">
+                        <i class="fa-solid fa-rotate-right me-1"></i> إعادة الطلب
+                    </button>
+                </form>
+            </div>
+        @endforeach
+    @else
+        <div class="alert alert-light border text-muted text-center py-4">
+            لا يوجد سجل طلبات سابقة حتى الآن.
+        </div>
+    @endif
+</div>
+
     @foreach($pastOrders as $order)
       <div class="card p-3 mb-2 shadow-sm border-0">
         <div class="d-flex justify-content-between">

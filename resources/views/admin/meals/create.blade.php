@@ -13,7 +13,7 @@
         @if($errors->any())
             <div class="alert alert-danger">
                 <ul class="mb-0">
-                    @foreach($errors->all() as $error)
+                    @foreach ($errors->all() as$error)
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
@@ -36,9 +36,11 @@
                         <label for="category_id" class="form-label fw-bold">تصنيف الوجبة</label>
                         <select name="category_id" id="category_id" class="form-select" required>
                             <option value="" disabled selected>اختر قسم الوجبة...</option>
-                            @foreach($categories as $category)
-                                <option value="{{ $category->id }}">{{ $category->name }}</option>
-                            @endforeach
+                           @foreach ($categories as $category)
+    <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
+        {{ $category->name }}
+    </option>
+@endforeach
                         </select>
                     </div>
 
@@ -48,20 +50,34 @@
                         <textarea name="description" id="description" class="form-control" rows="3" placeholder="وصف مكونات الوجبة">{{ old('description') }}</textarea>
                     </div>
 
-                    <!-- السعر -->
+                    <!-- السعر الأساسي -->
                     <div class="mb-3">
-                        <label for="price" class="form-label fw-bold">السعر (ج.م)</label>
-                        <input type="number" step="0.01" name="price" id="price" class="form-control" value="{{ old('price') }}" required placeholder="0.00">
+                        <label class="form-label fw-bold">السعر الأساسي (لو الوجبة ملهاش أحجام)</label>
+                        <input type="number" step="0.01" name="price" class="form-control" value="{{ old('price') }}" placeholder="اتركه فارغاً إذا كان لها أحجام">
                     </div>
 
-                 <!-- خصم الوجبة (جديد) -->
-             <div class="mb-3">
-                 <label for="discount" class="form-label fw-bold">  قيمة أو نسبة الخصم (اختياري) % </label>
-                 <div class="input-group">
-                     <input type="number" step="0.01" min="0" max="100" name="discount" id="discount" class="form-control" value="{{ old('discount',$meal->discount ??'') }}" placeholder="0.00">
-                     <span class="input-group=text">%</span>
-                     </div>     
-                     </div>
+                    <hr>
+
+                    <!-- قسم الأحجام والأسعار المتعددة -->
+                    <h5 class="text-primary fw-bold">الأحجام والأسعار (اختياري)</h5>
+                    <p class="text-muted small">لو الوجبة لها أحجام (صغير، وسط، كبير)، ضيفها هنا:</p>
+
+                    <div id="sizes-container">
+                        <div class="row mb-2 size-row">
+                            <div class="col-md-6">
+                                <input type="text" name="sizes[0][name]" class="form-control" placeholder="اسم الحجم (مثلاً: صغير / وسط / كبير)">
+                            </div>
+                            <div class="col-md-5">
+                                <input type="number" step="0.01" name="sizes[0][price]" class="form-control" placeholder="السعر">
+                            </div>
+                            <div class="col-md-1">
+                                <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.size-row').remove()">X</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-secondary btn-sm mb-3" id="add-size-btn">+ إضافة حجم آخر</button>
+
                     <!-- صورة الوجبة -->
                     <div class="mb-4">
                         <label for="image" class="form-label fw-bold">صورة الوجبة</label>
@@ -77,4 +93,27 @@
         </div>
     </div>
 </div>
+
+<!-- كود الجافاسكريبت -->
+<script>
+    let sizeIndex = 1;
+    document.getElementById('add-size-btn').addEventListener('click', function() {
+        let container = document.getElementById('sizes-container');
+        let row = document.createElement('div');
+        row.className = 'row mb-2 size-row';
+        row.innerHTML = `
+            <div class="col-md-6">
+                <input type="text" name="sizes[${sizeIndex}][name]" class="form-control" placeholder="اسم الحجم (مثلاً: وسط)">
+            </div>
+            <div class="col-md-5">
+                <input type="number" step="0.01" name="sizes[${sizeIndex}][price]" class="form-control" placeholder="السعر">
+            </div>
+            <div class="col-md-1">
+                <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.size-row').remove()">X</button>
+            </div>
+        `;
+        container.appendChild(row);
+        sizeIndex++;
+    });
+</script>
 @endsection

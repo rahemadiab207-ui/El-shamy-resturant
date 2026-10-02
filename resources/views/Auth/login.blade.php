@@ -25,10 +25,11 @@
                         @csrf
 
                         <!-- البريد الإلكتروني -->
+
                         <div class="mb-3">
-                            <label for="email" class="form-label fw-bold">البريد الإلكتروني</label>
-                            <input type="email" name="email" id="email" class="form-control" value="{{ old('email') }}" required autofocus>
-                        </div>
+    <label for="login" class="form-label fw-bold">البريد الإلكتروني أو رقم الهاتف</label>
+    <input type="text" name="login" id="login" class="form-control" value="{{ old('login') }}" required>
+</div>
 
                         <!-- كلمة المرور -->
                         <div class="mb-3">

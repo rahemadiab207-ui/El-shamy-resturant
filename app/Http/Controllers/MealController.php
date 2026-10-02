@@ -26,14 +26,16 @@ return view('meals.index', compact('meals', 'categories'));    }
 
     public function store(Request $request)
 {
-    // التحقق من صحة المدخلات
+    // التحقق من صحة المدخلات (بدون الخصم، وخلينا السعر nullable لو هتعتمد على الأحجام)
     $request->validate([
         'name'        => 'required|string|max:255',
         'description' => 'nullable|string',
-        'price'       => 'required|numeric|min:0',
-        'discount_price'    => 'nullable|numeric|min:0|max:100', // أضيفي هذا السطر للتحقق من الخصم
+        'price'       => 'nullable|numeric|min:0',
         'category_id' => 'required|exists:categories,id',
-        'image'       => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+        'image'       => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
+        'sizes'       => 'nullable|array', // التحقق من مصفوفة الأحجام
+        'sizes.*.name'  => 'required_with:sizes.*.price|string|max:255',
+        'sizes.*.price' => 'required_with:sizes.*.name|numeric|min:0',
     ]);
 
     // رفع الصورة إذا تم اختيارها
@@ -42,20 +44,30 @@ return view('meals.index', compact('meals', 'categories'));    }
         $imagePath = $request->file('image')->store('meals', 'public');
     }
 
-    // إنشاء الوجبة مع قيمة الخصم
-    Meal::create([
+    // إنشاء الوجبة في جدول meals
+    $meal = Meal::create([
         'name'        => $request->name,
         'description' => $request->description,
-        'price'       => $request->price,
-        'discount_price' => $request->discount, 
-        'is_on_sale'  =>$request->filled('discount')? 1:0,
+        'price'       => $request->price ?? 0,
         'category_id' => $request->category_id,
         'image'       => $imagePath,
     ]);
 
-    return redirect()->route('admin.dashboard')->with('success', 'تمت إضافة الوجبة بنجاح! ✨');
-}
+    // حفظ الأحجام في جدول meal_sizes (لو الأدمن دخل أحجام)
+    if ($request->has('sizes')) {
+        foreach ($request->sizes as $sizeData) {
+            if (!empty($sizeData['name']) && isset($sizeData['price'])) {
+                MealSize::create([
+                    'meal_id'   => $meal->id,
+                    'size_name' => $sizeData['name'],
+                    'price'     => $sizeData['price'],
+                ]);
+            }
+        }
+    }
 
+    return redirect()->route('admin.dashboard')->with('success', 'تمت إضافة الوجبة وأحجامها بنجاح! ✨');
+}
     public function edit($id)
     {
         $meal = Meal::findOrFail($id);
@@ -96,6 +108,9 @@ return view('meals.index', compact('meals', 'categories'));    }
         $meal->update($data);
 
         return redirect()->route('admin.meals.create')->with('success', 'تم تحديث الوجبة بنجاح! ✨');
+        if (Auth::user()->role !== 'admin' && Auth::user()->email !== 'al-shami1@gmail.com') {
+    abort(403, 'عذراً، غير مصرح لك بإضافة أو تعديل الوجبات.');
+}
     }
 
     public function destroy($id)

@@ -35,11 +35,49 @@ class AdminController extends Controller
         return view('admin.dashboard', compact('monthlySales', 'yearlySales', 'totalUsers', 'topMeals' , 'meals'));
     }
 
+    public function statistics()
+{
+    $categoriesCount = \App\Models\Category::count();
+    $mealsCount = \App\Models\Meal::count();
+    $ordersCount = \App\Models\Order::count();
+    $totalRevenue = \App\Models\Order::sum('total_price'); 
+
+    // جلب الوجبات الأكثر طلباً بناءً على التكرار في جدول order_items
+    $topMeals = \App\Models\Meal::withCount(['orderItems as orders_count' => function($query) {
+                    $query->select(\DB::raw('SUM(quantity)')); // لو فيه عمود للكمية، أو ممكن نعدها بـ count مباشرة
+                }])
+                ->orderBy('orders_count', 'desc')
+                ->take(5)
+                ->get();
+
+    return view('admin.statistics', compact('categoriesCount', 'mealsCount', 'ordersCount', 'totalRevenue', 'topMeals'));
+}
+
+
     public function orders()
     {
         $orders = Order::with(['user', 'items.meal'])->latest()->get();
         return view('admin.orders', compact('orders'));
+
+        if (auth()->user()->role !== 'admin' && auth()->user()->role !== 'call_center' && auth()->user()->email !== 'al-shami1@gmail.com') {
+        abort(403, 'عذراً، غير مصرح لك بالدخول لهذه الصفحة.');
+    
     }
+$search = $request->input('search');
+
+    $orders = \App\Models\Order::with('user') // جلب بيانات المستخدم المرتبط بالطلب
+        ->when($search, function ($query, $search) {
+            return $query->where('id', 'LIKE', "%{$search}%")
+                         ->orWhereHas('user', function ($q) use ($search) {
+                             $q->where('name', 'LIKE', "%{$search}%"); // البحث في اسم العميل في جدول users
+                         });
+        })
+        ->latest()
+        ->paginate(10);
+
+    return view('admin.orders', compact('orders', 'search'));
+    }
+
 
     public function updateOrderStatus(Request $request, $id)
     {
@@ -59,4 +97,5 @@ class AdminController extends Controller
 
         return redirect()->back()->with('success', 'تم تحديث الخصم بنجاح!');
     }
+
 }
