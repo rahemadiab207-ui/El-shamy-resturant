@@ -10,7 +10,10 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\OrderItemController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\Admin\DeliveryZoneController;
 
+Route::get('/admin/orders/{id}/invoice', [AdminController::class, 'printInvoice'])->name('admin.orders.invoice');
+Route::get('/admin/check-new-orders', [AdminController::class, 'checkNewOrders'])->name('admin.check.orders');
 // الصفحات العامة المتاحة للجميع
 Route::get('/', [MealController::class, 'index'])->name('home');
 Route::get('/category/{slug}', [CategoryController::class, 'show'])->name('category.show');
@@ -19,7 +22,7 @@ Route::get('/live-search', [SearchController::class, 'liveSearch'])->name('live.
 // مسارات السلة
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::post('/cart/add/{id}', [CartController::class, 'add'])->name('cart.add');
-Route::delete('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
+Route::get('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
 Route::patch('/cart/update/{id}', [CartController::class, 'update'])->name('cart.update');
 
 // مسارات تسجيل الدخول والتسجيل
@@ -50,6 +53,24 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/meals/{id}/delete', [MealController::class, 'delete'])->name('admin.meals.delete');
     Route::delete('/meals/{id}', [MealController::class, 'destroy'])->name('admin.meals.destroy');
     Route::post('/meals/discount/{id}', [AdminController::class, 'updateDiscount'])->name('admin.meals.discount');
+    // 1. عرض الجدول
+Route::get('/admin/delivery_zones', [AdminController::class, 'deliveryZonesIndex'])->name('admin.delivery_zones.index');
+
+// 2. فتح صفحة الإضافة
+Route::get('/admin/delivery_zones/create', [AdminController::class, 'DeliveryZonesCreate'])->name('admin.delivery_zones.create');
+
+// 3. حفظ بيانات الإضافة
+Route::post('/admin/delivery_zones', [AdminController::class, 'DeliveryZonesStore'])->name('admin.delivery_zones.store');
+
+// 4. فتح صفحة التعديل
+Route::get('/admin/delivery_zones/{id}/edit', [AdminController::class, 'DeliveryZonesEdit'])->name('admin.delivery_zones.edit');
+
+// 5. حفظ التعديل
+Route::put('/admin/delivery_zones/{id}', [AdminController::class, 'DeliveryZonesUpdate'])->name('admin.delivery_zones.update');
+
+// 6. الحذف
+Route::delete('/admin/delivery_zones/{id}', [AdminController::class, 'DeliveryZonesDestroy'])->name('admin.delivery_zones.destroy');
+
 });
 
 // مسارات الطلبات (متاحة للأدمن وموظف الكول سنتر معاً)
@@ -68,3 +89,19 @@ Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
 Route::get('/meal/{id}', [MenuController::class, 'show'])->name('meal.show');
 Route::get('/profile', [OrderController::class, 'profile'])->name('profile');
 Route::post('/order/reorder/{id}', [OrderController::class, 'reorder'])->name('order.reorder');
+
+Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+    // إدارة وتعديل أسعار المناطق للأدمن
+    Route::get('/delivery_zones', [AdminController::class, 'manageZones'])->name('zones.index');
+    Route::put('/delivery_zones/{id}', [AdminController::class, 'updateZonePrice'])->name('zones.update');
+
+    // إنشاء وحفظ الطلبات مع الدليفري
+    Route::get('/orders/create', [AdminController::class, 'createOrderForm'])->name('orders.create');
+    Route::post('/orders/store', [AdminController::class, 'storeOrder'])->name('orders.store');
+});
+
+Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+Route::get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show'); // مسار عرض تفاصيل الطلب وحالته
+
+
+

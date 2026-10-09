@@ -10,7 +10,8 @@ class CartController extends Controller
     public function index()
     {
         $cart = session()->get('cart', []);
-        return view('cart.index', compact('cart'));
+        $zones = \App\Models\DeliveryZone::all();
+        return view('cart.index', compact('cart', 'zones'));
     }
 
    public function add(Request $request, $id)

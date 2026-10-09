@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Models\DeliveryZone;
 use Illuminate\Http\Request;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -54,30 +54,37 @@ class AdminController extends Controller
 }
 
 
-    public function orders()
-    {
-        $orders = Order::with(['user', 'items.meal'])->latest()->get();
-        return view('admin.orders', compact('orders'));
-
-        if (auth()->user()->role !== 'admin' && auth()->user()->role !== 'call_center' && auth()->user()->email !== 'al-shami1@gmail.com') {
-        abort(403, 'عذراً، غير مصرح لك بالدخول لهذه الصفحة.');
-    
+    public function orders(\Illuminate\Http\Request $request)
+{
+    // التأكد من صلاحيات الأدمن (إذا كنتِ محتاجاها)
+    if (auth()->user()->role !== 'admin' && auth()->user()->role !== 'call_center') {
+        abort(403, 'عذراً، غير مصرح لك دخول هذه الصفحة.');
     }
-$search = $request->input('search');
 
-    $orders = \App\Models\Order::with('user') // جلب بيانات المستخدم المرتبط بالطلب
+    $search = $request->input('search');
+
+    $orders = \App\Models\Order::with(['user', 'items.meal'])
         ->when($search, function ($query, $search) {
-            return $query->where('id', 'LIKE', "%{$search}%")
-                         ->orWhereHas('user', function ($q) use ($search) {
-                             $q->where('name', 'LIKE', "%{$search}%"); // البحث في اسم العميل في جدول users
-                         });
+            return $query->where(function ($q) use ($search) {
+                $q->where('id', $search)
+                  ->orWhereHas('user', function ($subQuery) use ($search) {
+                      $subQuery->where('name', 'LIKE', "%{$search}%");
+                  });
+            });
         })
         ->latest()
         ->paginate(10);
 
-    return view('admin.orders', compact('orders', 'search'));
-    }
+    $orderCount = Order::count();
 
+    return view('admin.orders', compact('orders', 'orderCount', 'search'));
+}
+
+    public function checkNewOrders()
+{
+    $count = Order::count();
+    return response()->json(['count' => $count]);
+}
 
     public function updateOrderStatus(Request $request, $id)
     {
@@ -98,4 +105,68 @@ $search = $request->input('search');
         return redirect()->back()->with('success', 'تم تحديث الخصم بنجاح!');
     }
 
+public function printInvoice($id)
+{
+    $order = \App\Models\Order::with(['user', 'items.meal'])->findOrFail($id);
+    return view('admin.invoice', compact('order'));
+}
+
+public function deliveryZonesIndex()
+    {
+        $zones = \App\Models\DeliveryZone::all();
+        return view('admin.delivery_zones.index', compact('zones'));
+    }
+
+    public function deliveryZonesCreate()
+    {
+        return view('admin.delivery_zones.create');
+    }
+
+    public function deliveryZonesStore(\Illuminate\Http\Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'type' => 'required|in:city,factories',
+            'motorcycle_price' => 'required|numeric|min:0',
+            'taxi_price' => 'nullable|numeric|min:0',
+        ]);
+
+        \App\Models\DeliveryZone::create($request->all());
+
+        return redirect()->route('admin.delivery_zones.index')->with('success', 'تم إضافة منطقة التوصيل بنجاح!');
+    }
+
+    public function deliveryZonesEdit($id)
+    {
+        $zone = \App\Models\DeliveryZone::findOrFail($id);
+        return view('admin.delivery_zones.edit', compact('zone'));
+    }
+
+    public function deliveryZonesUpdate(\Illuminate\Http\Request $request, $id)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'type' => 'required|in:city,factories',
+            'motorcycle_price' => 'required|numeric|min:0',
+            'taxi_price' => 'nullable|numeric|min:0',
+        ]);
+
+        $zone = \App\Models\DeliveryZone::findOrFail($id);
+        $zone->update($request->all());
+
+        return redirect()->route('admin.delivery_zones.index')->with('success', 'تم تعديل منطقة التوصيل بنجاح!');
+    }
+
+    public function deliveryZonesDestroy($id)
+    {
+        $zone = \App\Models\DeliveryZone::findOrFail($id);
+        $zone->delete();
+
+        return redirect()->route('admin.delivery_zones.index')->with('success', 'تم حذف المنطقة بنجاح!');
+    }
+    public function manageZones()
+{
+    $zones = \App\Models\DeliveryZone::all();
+    return view('admin.delivery_zones.index', compact('zones'));
+}
 }

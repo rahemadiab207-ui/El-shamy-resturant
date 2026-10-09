@@ -124,6 +124,28 @@ h1, h2, h3, h4, h5, h6,
 </head>
 <body class="bg-custom-black text-white">
     
+@auth
+    @if(auth()->user()->role === 'admin' || auth()->user()->role === 'call_center')
+        <!-- شريط علوي سريع ومخصص لموظف الكول سنتر والأدمن -->
+        <div class="bg-dark text-white py-2 px-4 d-flex justify-content-between align-items-center shadow-sm">
+            <span class="small">
+                <i class="fa-solid fa-headset me-1 text-warning"></i> لوحة تحكم الكول سنتر (مرحباً: {{ auth()->user()->name }})
+            </span>
+            <div>
+                <a href="{{ route('admin.orders') }}" class="btn btn-sm btn-warning fw-bold text-dark px-3">
+                    <i class="fa-solid fa-list-check me-1"></i> إدارة الطلبات الحالية
+                </a>
+                
+                <!-- زر تسجيل خروج آمن -->
+                <form action="{{ route('logout') }}" method="POST" class="d-inline ms-2">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-outline-light">تسجيل خروج</button>
+                </form>
+            </div>
+        </div>
+    @endif
+@endauth
+
     <!-- Navbar -->
      
     <nav class="navbar navbar-expand-lg navbar-dark bg-custom-black border-bottom border-warning border-3 sticky-top" style="z-index: 1030;">
@@ -187,9 +209,14 @@ h1, h2, h3, h4, h5, h6,
                 <li><a class="dropdown-item" href="{{ route('profile') }}">الملف الشخصي</a></li>
                 @if(Auth::user()->isAdmin())
                   <li><hr class="dropdown-divider"></li>
-                  <li><a class="dropdown-item text-custom-yellow fw-bold" href="{{ route('admin.dashboard') }}">لوحة الإحصائيات</a></li>
+                  <li><a class="dropdown-item text-custom-yellow fw-bold" href="{{ route('admin.statistics') }}">لوحة الإحصائيات</a></li>
                   <li><a class="dropdown-item text-custom-yellow fw-bold" href="{{ route('admin.meals.create') }}">إدارة وإضافة الوجبات</a></li>
                   <li><a class="dropdown-item text-custom-yellow fw-bold" href="{{ route('admin.orders') }}">إدارة الطلبات</a></li>
+   <li>
+    <a class="dropdown-item text-custom-yellow fw-bold" href="{{ route('admin.delivery_zones.index') }}">
+        <i class="fa-solid fa-map-location-dot me-2"></i> إدارة مناطق التوصيل والأسعار
+    </a>
+</li>
                 @endif
                 <li><hr class="dropdown-divider"></li>
                 <li>
@@ -246,11 +273,11 @@ h1, h2, h3, h4, h5, h6,
 
                 <p>
                     <i class="fab fa-whatsapp me-2 text-success"></i>
-                    <a href="https://wa.me/01206008819" target="_blank" class="text-white text-decoration-none">01206008819:🌐</a>
+                    <a href="https://wa.me/201206008819" target="_blank" class="text-white text-decoration-none">01206008819:🌐</a>
                 </p>
                 <p>
                     <i class="fab fa-whatsapp me-2 text-success"></i>
-                    <a href="https://wa.me/01039143554" target="_blank" class="text-white text-decoration-none">01039143554:🌐</a>
+                    <a href="https://wa.me/201039143554" target="_blank" class="text-white text-decoration-none">01039143554:🌐</a>
                 </p>
                    <p>
                     <i class="fab fa-phone me-2 text-success"></i>

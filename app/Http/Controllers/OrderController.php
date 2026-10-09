@@ -33,41 +33,8 @@ class OrderController extends Controller
 }
 
     // 2. دالة إتمام الطلب (Checkout) - الكود بتاعك الأصلي
-    public function checkout()
-    {
-        $cart = session()->get('cart', []);
-        if (empty($cart)) {
-            return redirect()->back()->with('error', 'السلة فارغة!');
-        }
-
-        $totalPrice = 0;
-        foreach ($cart as $item) {
-            $totalPrice += $item['price'] * $item['quantity'];
-        }
-
-        $order = Order::create([
-            'user_id'     => Auth::id(),
-            'total_price' => $totalPrice,
-            'status'      => 'Pending',
-        ]);
-
-        foreach ($cart as $mealId => $details) {
-            OrderItem::create([
-                'order_id' => $order->id,
-                'meal_id'  => $mealId,
-                'quantity' => $details['quantity'],
-                'price'    => $details['price'],
-            ]);
-        }
-
-        session()->forget('cart');
-
-        return redirect()->route('profile')->with('success', 'تم إرسال طلبك بنجاح للتحضير!');
-    }
-
-    // 3. دالة إعادة الطلب (Reorder)
-   // 3. دالة إتمام الطلب وحفظه (store / checkout)
-    public function store(Request $request)
+    // دالة إتمام الطلب (مع دمج حسابات التوصيل والمنطقة والإجمالي بدقة)
+    public function checkout(Request $request)
     {
         // 1. التأكد إن السلة مش فاضية
         $cart = session()->get('cart', []);
@@ -75,46 +42,70 @@ class OrderController extends Controller
             return redirect()->back()->with('error', 'السلة فارغة!');
         }
 
-        // 2. حساب السعر الإجمالي للوجبات في السلة
-        $totalPrice = 0;
+        // 2. التحقق من اختيار منطقة التوصيل ووسيلة النقل من الـ Form
+        $request->validate([
+            'delivery_zone_id' => 'required|exists:delivery_zones,id',
+            'vehicle_type'     => 'required|in:motorcycle,taxi',
+            'address_type'     => 'required|in:default,new',
+            'custom_address'   => 'nullable|required_if:address_type,new|string',
+        ]);
+
+        // 3. حساب السعر الإجمالي للوجبات في السلة (Subtotal)
+        $subtotal = 0;
         foreach ($cart as $item) {
-            $totalPrice += $item['price'] * $item['quantity'];
+            $subtotal += $item['price'] * $item['quantity'];
         }
 
-        // 3. تحديد العنوان بناءً على اختيار العميل (الجديد أو الأساسي)
+        // 4. جلب منطقة التوصيل المختارة وحساب سعر التوصيل بناءً على وسيلة النقل
+        $zone = \App\Models\DeliveryZone::findOrFail($request->delivery_zone_id);
+
+        if ($request->vehicle_type === 'taxi') {
+            $deliveryFee = $zone->taxi_price ?? $zone->motorcycle_price;
+        } else {
+            $deliveryFee = $zone->motorcycle_price;
+        }
+
+        // 5. حساب الإجمالي الكلي (مجموع الوجبات + سعر التوصيل)
+        $totalPrice = $subtotal + $deliveryFee;
+
+        // 6. تحديد العنوان بناءً على اختيار العميل (الجديد أو الأساسي)
         $finalAddress = "";
         if ($request->address_type === 'new' && !empty($request->custom_address)) {
-            // لو اختار عنوان جديد، ناخد العنوان اللي كتبه
             $finalAddress = $request->custom_address;
         } else {
-            // لو اختار العنوان الأساسي، ناخد عنوانه المسجل في جدول الـ users
             $finalAddress = Auth::user()->address; 
         }
 
-        // 4. حفظ الطلب في جدول orders مع العنوان المختار
+        // 7. حفظ الطلب في جدول orders بالبيانات الكاملة للتوصيل والإجمالي
         $order = Order::create([
-            'user_id'     => Auth::id(),
-            'address'     => $finalAddress, 
-            'total_price' => $totalPrice,
-            'status'      => 'Pending',
-        ]);
-
-        // 5. حفظ تفاصيل الوجبات المرتبطة بهذا الطلب
+    'user_id'          => Auth::id(),
+    'address'          => $finalAddress, // تأكدي إن المتغير ده بيتبعت هنا
+    'delivery_zone_id' => $zone->id,          
+    'vehicle_type'     => $request->vehicle_type, 
+    'delivery_fee'     => $deliveryFee,      
+    'subtotal'         => $subtotal,       
+    'total_price'      => $totalPrice,      
+    'total'            => $totalPrice,      
+    'status'           => 'Pending',
+]);
+        // 8. حفظ تفاصيل الوجبات المرتبطة بهذا الطلب
         foreach ($cart as $mealId => $details) {
             OrderItem::create([
                 'order_id' => $order->id,
                 'meal_id'  => $mealId,
                 'quantity' => $details['quantity'],
                 'price'    => $details['price'],
+            
             ]);
         }
 
-        // 6. تفريغ السلة بعد إتمام الطلب بنجاح
+        // 9. تفريغ السلة بعد إتمام الطلب بنجاح
         session()->forget('cart');
 
-        // 7. التوجيه لصفحة البروفايل أو الصفحة الرئيسية مع رسالة النجاح
-        return redirect()->route('profile')->with('success', 'تم تقديم طلبك بنجاح للتحضير!');
+        return redirect()->route('orders.show', $order->id)->with('success', 'تم تسجيل الطلب بنجاح!');
     }
+
+
     public function cancel($id)
 {
     // 1. البحث عن الطلب المراد إلغاؤه والتأكد من وجوده
@@ -132,5 +123,11 @@ class OrderController extends Controller
     }
 
     return redirect()->back()->with('error', 'عفواً، لا يمكن إلغاء هذا الطلب في حالته الحالية.');
+}
+
+public function show($id)
+{
+    $order = Order::with('items')->findOrFail($id);
+    return view('orders.show', compact('order'));
 }
 }
