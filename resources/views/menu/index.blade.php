@@ -66,46 +66,40 @@
                                         </span>
                                     </div>
                                 @else
-                                    <!-- السعر العادي -->
-                                    <div style="margin-bottom: 12px !important;">
-                                        <span style="font-weight: bold !important; color: #fff !important; font-size: 18px !important;">
-                                            {{ number_format($meal->price, 2) }} ج.م
-                                        </span>
-                                    </div>
+                                    <!-- السعر العادي (لو مفيش أحجام) -->
+                                    @if($meal->sizes->count() == 0)
+                                        <div style="margin-bottom: 12px !important;">
+                                            <span style="font-weight: bold !important; color: #fff !important; font-size: 18px !important;">
+                                                {{ number_format($meal->price, 2) }} ج.م
+                                            </span>
+                                        </div>
+                                    @endif
                                 @endif
 
-                                <form action="{{ route('cart.add', $meal->id) }}" method="POST">
-    @csrf
-    
-    <!-- لو الوجبة لها أحجام في الجدول الجديد -->
-    @if($meal->sizes->count() > 0)
-        <div class="mb-3">
-            <label class="form-label fw-bold" style="color: #8B4513;">اختر الحجم:</label>
-            <select name="meal_size_id" class="form-select form-select-sm" required>
-                @foreach($meal->sizes as $size)
-                    <option value="{{ $size->id }}">
-                        {{ $size->size_name }} - {{ $size->price }} ج.م
-                    </option>
-                @endforeach
-            </select>
-        </div>
-    @else
-        <!-- لو الوجبة ليها سعر ثابت أساسي في جدول meals -->
-        <p class="fw-bold text-success">السعر: {{ $meal->price }} ج.م</p>
-    @endif
+                                <!-- نموذج واحد متكامل للإضافة للسلة (أحجام أو سعر عادي) -->
+                                <form action="{{ route('cart.add', $meal->id) }}" method="POST" style="width: 100% !important; margin: 0 !important;">
+                                    @csrf
+                                    <input type="hidden" name="quantity" value="1">
 
-    <button type="submit" class="btn btn-warning w-100 fw-bold" style="background-color: #8B4513; color: white;">إضافة للسلة 🛒</button>
-</form>
-                                <!-- زر إضافة للسلة -->
-                                <div style="width: 100% !important; clear: both !important;">
-                                    <form action="{{ route('cart.add', $meal->id) }}" method="POST" style="width: 100% !important; margin: 0 !important;">
-                                        @csrf
-                                        <input type="hidden" name="quantity" value="1">
-                                        <button type="submit" class="btn btn-warning w-100 fw-bold" style="width: 100% !important;">
-                                            <i class="fa-solid fa-cart-plus me-1"></i> إضافة للسلة
-                                        </button>
-                                    </form>
-                                </div>
+                                    <!-- لو الوجبة لها أحجام -->
+                                    @if($meal->sizes->count() > 0)
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold" style="color: #8B4513;">اختر الحجم:</label>
+                                            <select name="meal_size_id" class="form-select form-select-sm" required>
+                                                @foreach($meal->sizes as $size)
+                                                    <option value="{{ $size->id }}">
+                                                        {{ $size->size_name }} - {{ $size->price }} ج.م
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    @endif
+
+                                    <!-- زر إضافة للسلة الموحد -->
+                                    <button type="submit" class="btn btn-warning w-100 fw-bold" style="background-color: #8B4513; color: white; width: 100% !important;">
+                                        <i class="fa-solid fa-cart-plus me-1"></i> إضافة للسلة
+                                    </button>
+                                </form>
 
                             </div>
                         </div>

@@ -115,4 +115,22 @@ class OrderController extends Controller
         // 7. التوجيه لصفحة البروفايل أو الصفحة الرئيسية مع رسالة النجاح
         return redirect()->route('profile')->with('success', 'تم تقديم طلبك بنجاح للتحضير!');
     }
+    public function cancel($id)
+{
+    // 1. البحث عن الطلب المراد إلغاؤه والتأكد من وجوده
+    $order = \App\Models\Order::findOrFail($id);
+
+    // 2. التحقق مما إذا كان الطلب في حالة تسمح بالإلغاء (مثلاً Pending فقط)
+    if ($order->status == 'Pending') {
+        // حذف الطلب نهائياً من قاعدة البيانات (ليختفي من القائمة تماماً)
+        $order->delete();
+
+        // أو إذا كنتِ تفضلين تحديث حالته فقط بدلاً من الحذف الفعلي، يمكنك استخدام السطر التالي بدلاً من delete:
+        // $order->update(['status' => 'Cancelled']);
+
+        return redirect()->back()->with('success', 'تم إلغاء الطلب بنجاح.');
+    }
+
+    return redirect()->back()->with('error', 'عفواً، لا يمكن إلغاء هذا الطلب في حالته الحالية.');
+}
 }

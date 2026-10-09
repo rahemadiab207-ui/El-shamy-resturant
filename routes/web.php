@@ -62,6 +62,7 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
 Route::post('/orders/{order}/items', [OrderItemController::class, 'store'])->name('order-items.store');
 Route::put('/order-items/{orderItem}', [OrderItemController::class, 'update'])->name('order-items.update');
 Route::delete('/order-items/{orderItem}', [OrderItemController::class, 'destroy'])->name('order-items.destroy');
+Route::delete('/order/cancel/{id}', [OrderController::class, 'cancel'])->name('order.cancel');
 
 Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
 Route::get('/meal/{id}', [MenuController::class, 'show'])->name('meal.show');

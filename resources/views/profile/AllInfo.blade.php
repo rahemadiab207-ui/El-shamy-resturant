@@ -10,6 +10,7 @@
       <p><strong>الهاتف الأول:</strong> {{ $user->phone1 }}</p>
       <p><strong>الهاتف الثاني:</strong> {{ $user->phone2 ?? 'غير مدخل' }}</p>
       <p><strong>العنوان:</strong> {{ $user->address }}</p>
+      
     </div>
   </div>
 
@@ -41,12 +42,13 @@
                 <p class="fw-bold mb-2">الإجمالي: {{ $order->total_price }} ج.م</p>
 
                 <!-- زرار إعادة الطلب -->
-                <form action="{{ route('order.reorder', $order->id) }}" method="POST">
-                    @csrf
-                    <button type="submit" class="btn btn-dark btn-sm w-100 fw-bold">
-                        <i class="fa-solid fa-rotate-right me-1"></i> إعادة الطلب
-                    </button>
-                </form>
+                <form action="{{ route('order.cancel', $order->id) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من إلغاء هذا الطلب؟');">
+    @csrf
+    @method('DELETE') <!-- أو POST حسب الراوت عندك -->
+    <button type="submit" class="btn btn-danger w-100 fw-bold rounded-pill" style="background-color: #a93226; border: none;">
+        إلغاء الطلب
+    </button>
+</form>
             </div>
         @endforeach
     @else

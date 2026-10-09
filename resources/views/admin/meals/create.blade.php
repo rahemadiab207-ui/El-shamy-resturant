@@ -13,7 +13,7 @@
         @if($errors->any())
             <div class="alert alert-danger">
                 <ul class="mb-0">
-                    @foreach ($errors->all() as$error)
+                    @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
@@ -59,6 +59,7 @@
                     <hr>
 
                     <!-- قسم الأحجام والأسعار المتعددة -->
+                     
                     <h5 class="text-primary fw-bold">الأحجام والأسعار (اختياري)</h5>
                     <p class="text-muted small">لو الوجبة لها أحجام (صغير، وسط، كبير)، ضيفها هنا:</p>
 

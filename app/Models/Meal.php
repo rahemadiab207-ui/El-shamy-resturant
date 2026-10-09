@@ -29,4 +29,13 @@ class Meal extends Model
 {
     return $this->hasMany(MealSize::class);
 }
+public function getDisplayPriceAttribute()
+{
+    if ($this->sizes()->exists()) {
+        $min = $this->sizes()->min('price');
+        $max = $this->sizes()->max('price');
+        return $min == $max ? "$min ج.م" : "من $min إلى $max ج.م";
+    }
+    return $this->price . " ج.م";
+}
 }

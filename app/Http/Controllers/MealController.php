@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Meal;
+use App\Models\MealSize;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -19,11 +20,11 @@ return view('meals.index', compact('meals', 'categories'));    }
     public function create()
 {
     $categories = Category::all();
+    $meal = new Meal(); // ضروري عشان صفحة الـ create ما تضربش إيرور
     $meals = Meal::with('category')->latest()->get();
 
-    return view('admin.meals.create', compact('categories', 'meals'));
+    return view('admin.meals.create', compact('categories', 'meal', 'meals'));
 }
-
     public function store(Request $request)
 {
     // التحقق من صحة المدخلات (بدون الخصم، وخلينا السعر nullable لو هتعتمد على الأحجام)
@@ -34,8 +35,8 @@ return view('meals.index', compact('meals', 'categories'));    }
         'category_id' => 'required|exists:categories,id',
         'image'       => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
         'sizes'       => 'nullable|array', // التحقق من مصفوفة الأحجام
-        'sizes.*.name'  => 'required_with:sizes.*.price|string|max:255',
-        'sizes.*.price' => 'required_with:sizes.*.name|numeric|min:0',
+        'sizes.*.name'  => 'required_with:sizes.*.price|nullable|string|max:255',
+        'sizes.*.price' => 'required_with:sizes.*.name|nullable|numeric|min:0',
     ]);
 
     // رفع الصورة إذا تم اختيارها
@@ -65,7 +66,9 @@ return view('meals.index', compact('meals', 'categories'));    }
             }
         }
     }
-
+if (empty($request->price) && $meal->sizes()->exists()) {
+    $meal->update(['price' => $meal->sizes()->min('price')]);
+}
     return redirect()->route('admin.dashboard')->with('success', 'تمت إضافة الوجبة وأحجامها بنجاح! ✨');
 }
     public function edit($id)

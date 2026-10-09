@@ -5,8 +5,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   
-
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
@@ -35,38 +33,49 @@
     </div>
 
     <div>
-     @php
-    // التحقق من وجود قيمة خصم صالحة وأكبر من الصفر
-    $discountVal = $meal->discount_price ?? 0;
-    $hasDiscount = $discountVal > 0;
-    // حساب السعر النهائي بعد طرح الخصم من السعر الأساسي
-    $finalPrice = $meal->price - $discountVal;
-@endphp
+        @php
+            // التحقق من وجود قيمة خصم صالحة وأكبر من الصفر
+            $discountVal = $meal->discount_price ?? 0;
+            $hasDiscount = $discountVal > 0;
+            // حساب السعر النهائي بعد طرح الخصم من السعر الأساسي
+            $finalPrice = $meal->price - $discountVal;
+        @endphp
 
-<!-- قسم الأسعار -->
-<div class="mb-3 text-end">
-    @if($hasDiscount)
-        <!-- السعر الأساسي القديم مشطوب في الأعلى -->
-        <div class="text-muted text-decoration-line-through small" style="font-size: 13px;">
-            {{ number_format($meal->price, 2) }} ج.م
-        </div>
-        <!-- السعر الجديد بعد الخصم تحته مباشرة -->
-        <div class="text-danger fw-bold fs-5">
-            {{ number_format($finalPrice, 2) }} ج.م
-        </div>
-    @else
-        <!-- لو مفيش خصم، اعرض السعر الأساسي فقط -->
-        <div class="text-dark fw-bold fs-5">
-            {{ number_format($meal->price, 2) }} ج.م
-        </div>
-    @endif
-</div>
-       
-
-        <!-- زر الإضافة للسلة -->
+        <!-- زر الإضافة للسلة (يحتوي على الأحجام أو الأسعار بداخلة لعدم التكرار) -->
         <form action="{{ route('cart.add', $meal->id) }}" method="POST">
             @csrf
             <input type="hidden" name="quantity" value="1">
+
+            <!-- لو الوجبة لها أحجام، اعرضي القائمة المنسدلة -->
+            @if($meal->sizes && $meal->sizes->count() > 0)
+                <div class="mb-3 text-end">
+                    <label class="form-label fw-bold small" style="color: #8B4513;">اختر الحجم:</label>
+                    <select name="meal_size_id" class="form-select form-select-sm" required>
+                        @foreach($meal->sizes as $size)
+                            <option value="{{ $size->id }}">
+                                {{ $size->size_name }} - {{ $size->price }} ج.م
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            @else
+                <!-- لو ملهاش أحجام، اعرضي الأسعار مرة واحدة فقط بدون تكرار -->
+                <div class="mb-3 text-end">
+                    @if($hasDiscount)
+                        <div class="text-muted text-decoration-line-through small" style="font-size: 13px;">
+                            {{ number_format($meal->price, 2) }} ج.م
+                        </div>
+                        <div class="text-danger fw-bold fs-5">
+                            {{ number_format($finalPrice, 2) }} ج.م
+                        </div>
+                    @else
+                        <div class="text-dark fw-bold fs-5">
+                            {{ number_format($meal->price, 2) }} ج.م
+                        </div>
+                    @endif
+                </div>
+            @endif
+
             <button type="submit" class="btn btn-warning w-100 fw-bold">
                 <i class="fa-solid fa-cart-plus me-1"></i> إضافة للسلة
             </button>
